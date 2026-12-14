@@ -12,21 +12,58 @@ body {
 }
 
 .app {
-  max-width: 640px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 32px 20px 56px;
+  padding: 28px 20px 56px;
 }
 
 /* 헤더 */
-.app-head { text-align: center; margin-bottom: 24px; }
+.app-head { margin-bottom: 22px; text-align: center; }
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 8px;
+}
 .app-title { margin: 0; font-size: 2rem; font-weight: 800; color: #111827; }
-.app-sub { margin: 8px 0 0; color: #6b7280; font-size: 0.95rem; }
+.app-sub { margin: 0; color: #6b7280; font-size: 0.95rem; }
+
+/* 언어 토글 */
+.lang-toggle {
+  position: absolute;
+  right: 0;
+  display: inline-flex;
+  background: #eceef3;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.lang-btn.is-active {
+  background: #4f46e5;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
 
 /* 검색 */
 .search {
   display: flex;
   gap: 8px;
   margin-bottom: 14px;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
 }
 .search-input {
   flex: 1;
@@ -59,7 +96,7 @@ body {
 .search-btn:disabled { background: #a5b4fc; cursor: default; }
 
 /* 최근 검색 */
-.recent { margin-bottom: 18px; }
+.recent { margin: 0 auto 18px; max-width: 640px; }
 .recent-head {
   display: flex;
   align-items: center;
@@ -68,48 +105,52 @@ body {
 }
 .recent-title { font-size: 0.85rem; font-weight: 600; color: #6b7280; }
 .recent-clear {
-  border: none;
-  background: none;
-  color: #9ca3af;
-  font-size: 0.8rem;
-  cursor: pointer;
+  border: none; background: none; color: #9ca3af;
+  font-size: 0.8rem; cursor: pointer;
 }
 .recent-clear:hover { color: #6b7280; text-decoration: underline; }
 .recent-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 8px;
 }
 .recent-item {
-  padding: 6px 12px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  color: #374151;
-  cursor: pointer;
+  padding: 6px 12px; background: #fff;
+  border: 1px solid #e5e7eb; border-radius: 999px;
+  font-size: 0.88rem; color: #374151; cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 .recent-item:hover { border-color: #6366f1; color: #4338ca; }
 
 /* 결과 영역 */
-.result { min-height: 10px; margin-bottom: 36px; }
+.result { min-height: 10px; margin-bottom: 28px; }
 
-/* 로딩 */
-.wc-loading {
+/* 결과 그리드: 기본 2열, single 이면 1열(가운데) */
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.result-grid.single {
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
+}
+.result-col { min-width: 0; }
+
+/* 로딩 / 번역 중 */
+.wc-loading, .wc-translating {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 28px;
   color: #6b7280;
+  background: #fff;
+  border: 1px dashed #e5e7eb;
+  border-radius: 12px;
 }
 .wc-spinner {
-  width: 20px;
-  height: 20px;
+  width: 20px; height: 20px;
   border: 3px solid #e5e7eb;
   border-top-color: #4f46e5;
   border-radius: 50%;
@@ -117,43 +158,60 @@ body {
 }
 @keyframes wc-spin { to { transform: rotate(360deg); } }
 
-/* 다운로드 섹션 */
+/* 다운로드 섹션 — 접이식(작게) */
 .download {
-  border-top: 1px solid #e5e7eb;
-  padding-top: 28px;
+  max-width: 640px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
 }
-.download-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #374151;
-  margin: 0 0 16px;
+.download-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4b5563;
+  user-select: none;
 }
+.download-summary::-webkit-details-marker { display: none; }
+.download-summary:hover { background: #fafafe; }
+.download-chevron { color: #9ca3af; transition: transform 0.18s ease; font-size: 0.8rem; }
+.download[open] .download-chevron { transform: rotate(180deg); }
+
 .download-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 12px;
+  padding: 4px 16px 16px;
 }
 .download-card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 16px;
+  background: #f9fafb;
+  border: 1px solid #eef0f4;
+  border-radius: 10px;
+  padding: 14px;
 }
-.download-card h3 { margin: 0 0 6px; font-size: 1rem; color: #111827; }
-.download-card p { margin: 0 0 10px; font-size: 0.88rem; color: #6b7280; line-height: 1.5; }
+.download-card h3 { margin: 0 0 6px; font-size: 0.95rem; color: #111827; }
+.download-card p { margin: 0 0 10px; font-size: 0.85rem; color: #6b7280; line-height: 1.5; }
 .download-soon {
-  display: inline-block;
-  font-size: 0.78rem;
-  color: #9ca3af;
-  background: #f3f4f6;
-  padding: 4px 10px;
-  border-radius: 6px;
+  display: inline-block; font-size: 0.76rem; color: #9ca3af;
+  background: #eef0f4; padding: 4px 10px; border-radius: 6px;
 }
 
 /* 반응형 */
+@media (max-width: 720px) {
+  .result-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 480px) {
-  .app { padding: 24px 16px 44px; }
-  .app-title { font-size: 1.6rem; }
+  .app { padding: 22px 16px 44px; }
+  .app-title { font-size: 1.5rem; }
+  .lang-toggle { position: static; margin-top: 10px; }
+  .app-topbar { flex-direction: column; gap: 6px; }
   .search { flex-direction: column; }
   .search-btn { padding: 12px; }
   .download-grid { grid-template-columns: 1fr; }

@@ -1,6 +1,12 @@
 /*
- * WordCard 공유 코어 — 정규화 결과 → 카드 HTML 문자열 생성 (웹/확장 공용)
- * DOM에 직접 붙이지 않고 HTML 문자열만 반환한다. 표면이 받아서 삽입한다.
+ * WordCard 공유 코어 — 정규화 결과 → 카드 HTML 문자열 (웹/확장 공용)
+ * DOM에 직접 붙이지 않고 HTML 문자열만 반환한다.
+ *
+ * renderCard(result, opts)
+ *   opts.lang        'en'(기본) | 'ko'  — 품사 라벨/에러 문구 언어
+ *   opts.label       카드 상단 작은 라벨 (예: "🇬🇧 English")
+ *   opts.showPhonetic  기본 true
+ *   opts.showAudio     기본 true
  */
 (function (global) {
   'use strict';
@@ -15,48 +21,84 @@
   }
 
   var MESSAGES = {
-    empty: '단어를 입력해 주세요.',
-    not_found: '해당 단어를 찾을 수 없어요.',
-    network: '인터넷 연결을 확인하세요.',
-    bad_response: '표시할 정보가 없어요.'
+    en: {
+      empty: 'Please enter a word.',
+      not_found: 'No definition found for that word.',
+      network: 'Please check your internet connection.',
+      bad_response: 'Nothing to show.',
+      translate_fail: 'Translation unavailable.'
+    },
+    ko: {
+      empty: '단어를 입력해 주세요.',
+      not_found: '해당 단어를 찾을 수 없어요.',
+      network: '인터넷 연결을 확인하세요.',
+      bad_response: '표시할 정보가 없어요.',
+      translate_fail: '번역을 불러오지 못했어요.'
+    }
   };
 
-  /**
-   * 에러 코드 → 안내 메시지 HTML
-   */
-  function renderError(code) {
-    var msg = MESSAGES[code] || MESSAGES.bad_response;
-    return '<div class="wc-error">' + escapeHtml(msg) + '</div>';
+  // 품사 영→한 매핑 (Kor 요약 카드용)
+  var POS_KO = {
+    'noun': '명사',
+    'proper noun': '고유명사',
+    'verb': '동사',
+    'adjective': '형용사',
+    'adverb': '부사',
+    'pronoun': '대명사',
+    'preposition': '전치사',
+    'conjunction': '접속사',
+    'interjection': '감탄사',
+    'exclamation': '감탄사',
+    'determiner': '한정사',
+    'article': '관사',
+    'numeral': '수사',
+    'prefix': '접두사',
+    'suffix': '접미사',
+    'abbreviation': '약어',
+    'phrase': '구'
+  };
+
+  function posLabel(pos, lang) {
+    if (!pos) return '';
+    if (lang === 'ko') return POS_KO[String(pos).toLowerCase()] || pos;
+    return pos;
   }
 
-  /**
-   * 정규화 결과(lookupWord 반환값) → 카드 HTML 문자열
-   * result.error 가 있으면 에러 HTML을 돌려준다.
-   *
-   * 오디오 버튼은 data-audio 속성에 URL을 담아두므로,
-   * 각 표면이 .wc-audio 클릭 시 new Audio(data-audio).play() 로 재생하면 된다.
-   */
-  function renderCard(result) {
+  function msg(code, lang) {
+    var set = MESSAGES[lang] || MESSAGES.en;
+    return set[code] || set.bad_response;
+  }
+
+  function renderError(code, lang) {
+    return '<div class="wc-error">' + escapeHtml(msg(code, lang)) + '</div>';
+  }
+
+  function renderCard(result, opts) {
+    opts = opts || {};
+    var lang = opts.lang || 'en';
+
     if (!result || result.error) {
-      return renderError(result ? result.error : 'bad_response');
+      return renderError(result ? result.error : 'bad_response', lang);
     }
 
-    var word = result.word;
-    var phonetic = result.phonetic;
-    var audio = result.audio;
-    var meanings = result.meanings || [];
+    var showPhonetic = opts.showPhonetic !== false;
+    var showAudio = opts.showAudio !== false;
+    var audioAria = lang === 'ko' ? '발음 듣기' : 'Play pronunciation';
 
-    var phonHtml = phonetic
-      ? '<span class="wc-phonetic">' + escapeHtml(phonetic) + '</span>'
+    var labelHtml = opts.label
+      ? '<div class="wc-card-label">' + escapeHtml(opts.label) + '</div>'
       : '';
 
-    // 오디오 없으면 버튼 숨김(아예 렌더하지 않음)
-    var audioHtml = audio
-      ? '<button class="wc-audio" type="button" data-audio="' + escapeHtml(audio) +
-        '" aria-label="발음 듣기" title="발음 듣기">🔊</button>'
+    var phonHtml = (showPhonetic && result.phonetic)
+      ? '<span class="wc-phonetic">' + escapeHtml(result.phonetic) + '</span>'
       : '';
 
-    var meaningsHtml = meanings.map(function (m) {
+    var audioHtml = (showAudio && result.audio)
+      ? '<button class="wc-audio" type="button" data-audio="' + escapeHtml(result.audio) +
+        '" aria-label="' + escapeHtml(audioAria) + '" title="' + escapeHtml(audioAria) + '">🔊</button>'
+      : '';
+
+    var meaningsHtml = (result.meanings || []).map(function (m) {
       var defsHtml = (m.definitions || []).map(function (d) {
         var ex = d.example
           ? '<p class="wc-example">“' + escapeHtml(d.example) + '”</p>'
@@ -65,31 +107,28 @@
       }).join('');
 
       var pos = m.partOfSpeech
-        ? '<span class="wc-pos">' + escapeHtml(m.partOfSpeech) + '</span>'
+        ? '<span class="wc-pos">' + escapeHtml(posLabel(m.partOfSpeech, lang)) + '</span>'
         : '';
 
       return '<section class="wc-meaning">' + pos +
         '<ol class="wc-defs">' + defsHtml + '</ol></section>';
     }).join('');
 
-    return '<article class="wc-card">' +
+    return '<article class="wc-card">' + labelHtml +
       '<header class="wc-head">' +
-        '<h2 class="wc-word">' + escapeHtml(word) + '</h2>' +
+        '<h2 class="wc-word">' + escapeHtml(result.word) + '</h2>' +
         phonHtml + audioHtml +
       '</header>' +
       meaningsHtml +
       '</article>';
   }
 
-  /**
-   * 오디오 재생 헬퍼 — 표면에서 .wc-audio 클릭 핸들러로 재사용.
-   */
   function playAudio(url) {
     if (!url) return;
     try {
       var a = new Audio(url);
-      a.play().catch(function () { /* 사용자 제스처/재생 실패는 조용히 무시 */ });
-    } catch (e) { /* 무시 */ }
+      a.play().catch(function () {});
+    } catch (e) {}
   }
 
   var api = {
@@ -97,6 +136,8 @@
     renderError: renderError,
     escapeHtml: escapeHtml,
     playAudio: playAudio,
+    posLabel: posLabel,
+    msg: msg,
     MESSAGES: MESSAGES
   };
 

@@ -3,9 +3,12 @@
 영어 단어를 입력(또는 드래그)하면 **발음기호 · 발음 오디오 · 품사별 뜻 · 예문**을 카드로 보여주는 사전 도구.
 **웹페이지 + 브라우저 확장**이 하나의 공유 코어를 재사용한다. (데스크톱 앱은 추후 단계)
 
-- 사용 API: [Free Dictionary API](https://dictionaryapi.dev/) — 무료, 키/가입 불필요, CORS 허용
+- 사용 API:
+  - [Free Dictionary API](https://dictionaryapi.dev/) — 영어 뜻 조회 (무료, 키/가입 불필요, CORS 허용)
+  - [MyMemory Translation API](https://mymemory.translated.net/) — 한국어 요약용 번역 (무료, 키 불필요, CORS 허용, 익명 하루 사용량 제한). **Kor 모드에서만** 호출.
 - 학습 목표: **API 요청 → JSON 분석 → 화면 출력** 흐름 구현
 - 서버/백엔드 없음 (순수 클라이언트)
+- **언어 전환(Eng/Kor):** 기본 English. Kor 선택 시 UI가 한국어로 바뀌고, 검색 결과가 **영어 원본 + 한국어 요약** 2열로 표시됨.
 
 ---
 
@@ -15,7 +18,8 @@
 wordcard/
   core/                 # 공유 코어 (세 표면이 재사용)
     dictionary.js       #   lookupWord(word) → 정규화 결과 (순수 로직, DOM 없음)
-    render.js           #   정규화 결과 → 카드 HTML 문자열 (+ playAudio)
+    render.js           #   정규화 결과 → 카드 HTML 문자열 (en/ko, + playAudio)
+    translate.js        #   en→ko 번역 (MyMemory). 현재는 웹 Kor 모드에서만 사용
     card.css            #   카드(.wc-*) 공통 스타일
   web/                  # 웹페이지
     index.html
@@ -55,6 +59,9 @@ Node 환경이면 `npx serve` 등 어떤 정적 서버든 무방하다.
 - 결과 카드: 단어 / 발음기호 / 🔊 발음 재생(오디오 없으면 버튼 숨김) / 품사별 뜻 / 예문
 - 로딩 표시, 에러 처리(빈 입력 / 없는 단어 / 네트워크)
 - **최근 검색** 최대 10개 (localStorage, 클릭 시 재조회, 성공한 조회만 저장)
+- **언어 토글(Eng/Kor)**: 기본 English, 선택값 localStorage 저장
+  - Kor 모드: 결과를 **2열**(영어 원본 + 한국어 요약)로 표시. 요약은 각 품사의 첫 뜻만 짧게 번역(API 호출 최소화, 상위 3개). 번역 실패 시 "번역을 불러오지 못했어요" 폴백.
+- **다운로드 섹션**: 접이식(기본 접힘) 카드 — 클릭해서 펼침
 - 반응형(모바일 대응)
 
 ### 2) 브라우저 확장 (Chrome / Edge, Manifest V3)
@@ -79,6 +86,9 @@ Node 환경이면 `npx serve` 등 어떤 정적 서버든 무방하다.
 # wordcard/ 폴더에서
 cp core/dictionary.js core/render.js core/card.css extension/core/
 ```
+
+> `translate.js`는 현재 웹 Kor 모드 전용이라 확장 번들에는 복사하지 않는다.
+> (확장에 한국어 요약을 넣게 되면 그때 함께 복사)
 
 ---
 
@@ -127,3 +137,6 @@ cp core/dictionary.js core/render.js core/card.css extension/core/
 - [ ] **Anki 내보내기:** 조회 단어를 Anki 카드로. (계획상 별도 작업 — 이번 범위 아님)
 
 **하지 않는 것:** 백엔드/DB, 로그인, 유료·키 필요 API.
+
+> 참고: 한국어 요약을 위해 무료·키 불필요 번역 API(MyMemory)를 추가했다. 원 계획의
+> "Free Dictionary API만" 범위에서는 벗어나지만, 키·결제가 없고 사용자 요청으로 추가한 기능이다.

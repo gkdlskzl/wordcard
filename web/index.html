@@ -1,17 +1,26 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WordCard — 영어 단어 사전</title>
+  <title>WordCard — English Dictionary</title>
   <link rel="stylesheet" href="../core/card.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="app">
     <header class="app-head">
-      <h1 class="app-title">📘 WordCard</h1>
-      <p class="app-sub">영어 단어를 입력하면 발음·뜻·예문을 카드로 보여줘요.</p>
+      <div class="app-topbar">
+        <h1 class="app-title">📘 WordCard</h1>
+        <!-- 언어 토글 (기본 English) -->
+        <div class="lang-toggle" role="group" aria-label="Language / 언어">
+          <button type="button" class="lang-btn is-active" data-lang="en">Eng</button>
+          <button type="button" class="lang-btn" data-lang="ko">Kor</button>
+        </div>
+      </div>
+      <p class="app-sub" data-i18n="subtitle">
+        Type an English word to see its pronunciation, meaning, and examples.
+      </p>
     </header>
 
     <!-- 검색 영역 -->
@@ -20,47 +29,52 @@
         type="text"
         id="word-input"
         class="search-input"
-        placeholder="영어 단어를 입력하세요 (예: example)"
-        aria-label="검색할 단어"
+        data-i18n-ph="placeholder"
+        placeholder="Enter an English word (e.g. example)"
+        aria-label="Word to look up"
       />
-      <button type="submit" class="search-btn" id="search-btn">조회</button>
+      <button type="submit" class="search-btn" id="search-btn" data-i18n="searchBtn">Search</button>
     </form>
 
     <!-- 최근 검색 -->
     <section class="recent" id="recent-section" hidden>
       <div class="recent-head">
-        <span class="recent-title">최근 검색</span>
-        <button type="button" class="recent-clear" id="recent-clear">지우기</button>
+        <span class="recent-title" data-i18n="recentTitle">Recent</span>
+        <button type="button" class="recent-clear" id="recent-clear" data-i18n="recentClear">Clear</button>
       </div>
       <ul class="recent-list" id="recent-list"></ul>
     </section>
 
-    <!-- 결과 출력 영역 (로딩 / 에러 / 카드 모두 여기에) -->
+    <!-- 결과 출력 영역 (로딩 / 에러 / 카드 1~2열 모두 여기에) -->
     <section class="result" id="result" aria-live="polite"></section>
 
-    <!-- 다운로드 섹션 (배포 단계에서 링크 채움) -->
-    <section class="download">
-      <h2 class="download-title">다른 곳에서도 쓰기</h2>
+    <!-- 다운로드 섹션 (접이식, 기본 접힘) -->
+    <details class="download" id="download">
+      <summary class="download-summary">
+        <span class="download-summary-text" data-i18n="downloadTitle">Use it elsewhere</span>
+        <span class="download-chevron" aria-hidden="true">▾</span>
+      </summary>
       <div class="download-grid">
         <div class="download-card">
-          <h3>🧩 브라우저 확장</h3>
-          <p>웹페이지에서 단어를 드래그하면 바로 뜻이 떠요.</p>
+          <h3 data-i18n="extTitle">🧩 Browser extension</h3>
+          <p data-i18n="extDesc">Drag a word on any page to see its meaning instantly.</p>
           <!-- TODO(배포): 확장 설치 안내/압축본 링크 연결 -->
-          <span class="download-soon">설치 안내 준비 중</span>
+          <span class="download-soon" data-i18n="extSoon">Install guide coming soon</span>
         </div>
         <div class="download-card">
-          <h3>🖥️ 데스크톱 앱</h3>
-          <p>전역 단축키로 어디서든 복사한 단어를 바로 조회.</p>
+          <h3 data-i18n="deskTitle">🖥️ Desktop app</h3>
+          <p data-i18n="deskDesc">Look up a copied word anywhere with a global shortcut.</p>
           <!-- TODO(배포): 데스크톱 설치 파일 릴리스 링크 연결 -->
-          <span class="download-soon">배포 예정</span>
+          <span class="download-soon" data-i18n="deskSoon">Coming soon</span>
         </div>
       </div>
-    </section>
+    </details>
   </main>
 
   <!-- 공유 코어 (CDN import 금지, 로컬 파일 재사용) -->
   <script src="../core/dictionary.js"></script>
   <script src="../core/render.js"></script>
+  <script src="../core/translate.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
