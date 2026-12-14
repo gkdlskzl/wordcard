@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "WordCard — 드래그 사전",
+  "version": "1.0.0",
+  "description": "웹페이지에서 영어 단어를 드래그하면 바로 뜻을 보여주는 사전 (Free Dictionary API).",
+  "action": {
+    "default_title": "WordCard",
+    "default_popup": "popup.html"
+  },
+  "permissions": [],
+  "host_permissions": [
+    "https://api.dictionaryapi.dev/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["core/dictionary.js", "core/render.js", "content.js"],
+      "css": ["core/card.css", "content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

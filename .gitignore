@@ -1,0 +1,21 @@
+# 의존성 (Phase 3 Electron 등에서 생길 수 있음)
+node_modules/
+
+# 빌드 산출물
+dist/
+build/
+out/
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 로그
+*.log
+npm-debug.log*
+
+# 임시
+*.tmp
+_*_test.html

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordCard — 영어 단어 사전</title>
+  <link rel="stylesheet" href="../core/card.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app-head">
+      <h1 class="app-title">📘 WordCard</h1>
+      <p class="app-sub">영어 단어를 입력하면 발음·뜻·예문을 카드로 보여줘요.</p>
+    </header>
+
+    <!-- 검색 영역 -->
+    <form class="search" id="search-form" autocomplete="off">
+      <input
+        type="text"
+        id="word-input"
+        class="search-input"
+        placeholder="영어 단어를 입력하세요 (예: example)"
+        aria-label="검색할 단어"
+      />
+      <button type="submit" class="search-btn" id="search-btn">조회</button>
+    </form>
+
+    <!-- 최근 검색 -->
+    <section class="recent" id="recent-section" hidden>
+      <div class="recent-head">
+        <span class="recent-title">최근 검색</span>
+        <button type="button" class="recent-clear" id="recent-clear">지우기</button>
+      </div>
+      <ul class="recent-list" id="recent-list"></ul>
+    </section>
+
+    <!-- 결과 출력 영역 (로딩 / 에러 / 카드 모두 여기에) -->
+    <section class="result" id="result" aria-live="polite"></section>
+
+    <!-- 다운로드 섹션 (배포 단계에서 링크 채움) -->
+    <section class="download">
+      <h2 class="download-title">다른 곳에서도 쓰기</h2>
+      <div class="download-grid">
+        <div class="download-card">
+          <h3>🧩 브라우저 확장</h3>
+          <p>웹페이지에서 단어를 드래그하면 바로 뜻이 떠요.</p>
+          <!-- TODO(배포): 확장 설치 안내/압축본 링크 연결 -->
+          <span class="download-soon">설치 안내 준비 중</span>
+        </div>
+        <div class="download-card">
+          <h3>🖥️ 데스크톱 앱</h3>
+          <p>전역 단축키로 어디서든 복사한 단어를 바로 조회.</p>
+          <!-- TODO(배포): 데스크톱 설치 파일 릴리스 링크 연결 -->
+          <span class="download-soon">배포 예정</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 공유 코어 (CDN import 금지, 로컬 파일 재사용) -->
+  <script src="../core/dictionary.js"></script>
+  <script src="../core/render.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

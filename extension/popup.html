@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="core/card.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wc-popup">
+    <form class="wc-popup-search" id="search-form" autocomplete="off">
+      <input
+        type="text"
+        id="word-input"
+        class="wc-popup-input"
+        placeholder="영어 단어 입력"
+        aria-label="검색할 단어"
+      />
+      <button type="submit" class="wc-popup-btn" id="search-btn">조회</button>
+    </form>
+    <div class="wc-popup-result" id="result" aria-live="polite"></div>
+  </div>
+
+  <!-- 공유 코어 (번들 포함, CDN import 금지) -->
+  <script src="core/dictionary.js"></script>
+  <script src="core/render.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
